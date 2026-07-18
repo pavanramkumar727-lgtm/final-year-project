@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeaveFlow — Dashboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="icon">🌿</span>
+      <span class="name">LeaveFlow</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('apply',this)">
+        <span class="icon">📝</span> Apply Leave
+      </button>
+      <button class="nav-item" onclick="showPage('myleaves',this)">
+        <span class="icon">📋</span> My Leaves
+      </button>
+      <button class="nav-item" onclick="showPage('calendar',this)">
+        <span class="icon">📅</span> Calendar
+      </button>
+    </div>
+
+    <div class="nav-section" id="adminNav">
+      <div class="nav-label">Admin</div>
+      <button class="nav-item" onclick="showPage('requests',this)">
+        <span class="icon">⏳</span> Pending Requests
+        <span class="badge" id="pendingBadge">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('employees',this)">
+        <span class="icon">👥</span> Employees
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <button class="nav-item" onclick="showPage('logs',this)">
+        <span class="icon">🗒️</span> Activity Logs
+      </button>
+      <button class="nav-item" onclick="showPage('profile',this)">
+        <span class="icon">👤</span> Profile
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar av-green" id="sidebarAvatar">A</div>
+        <div class="user-info">
+          <div class="name" id="sidebarName">Loading…</div>
+          <div class="role" id="sidebarRole">—</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSubtitle">Welcome back!</p>
+      </div>
+      <div class="topbar-right">
+        <button class="notif-btn" onclick="showPage('requests', document.querySelector('.nav-item:nth-child(1)'))">
+          🔔 <span class="notif-dot" id="notifDot"></span>
+        </button>
+        <button class="btn-new" onclick="showPage('apply',null)">+ New Request</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page-section active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon">🏖️</div>
+          <div class="stat-val" id="statAnnual">12</div>
+          <div class="stat-label">Annual Leave Days Left</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🏥</div>
+          <div class="stat-val" id="statSick">7</div>
+          <div class="stat-label">Sick Leave Days Left</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-val" id="statPending">0</div>
+          <div class="stat-label">Pending Requests</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="statApproved">0</div>
+          <div class="stat-label">Approved This Year</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">Recent Leave Requests</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th>
+          </tr></thead>
+          <tbody id="recentTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- APPLY LEAVE -->
+    <section class="page-section" id="page-apply">
+      <div class="form-card">
+        <h3>📝 Submit Leave Request</h3>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Leave Type</label>
+            <select id="leaveType">
+              <option value="Annual">🏖️ Annual Leave</option>
+              <option value="Sick">🏥 Sick Leave</option>
+              <option value="Personal">🙋 Personal Leave</option>
+              <option value="Maternity">👶 Maternity Leave</option>
+              <option value="Emergency">🚨 Emergency Leave</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Priority</label>
+            <select id="leavePriority">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Start Date</label>
+            <input type="date" id="startDate" onchange="calcDays()">
+          </div>
+          <div class="form-field">
+            <label>End Date</label>
+            <input type="date" id="endDate" onchange="calcDays()">
+          </div>
+        </div>
+        <div class="days-preview" id="daysPreview" style="display:none">
+          📅 Duration: <strong id="daysCount">0</strong> working day(s)
+        </div>
+        <div class="form-field">
+          <label>Reason</label>
+          <textarea id="leaveReason" placeholder="Briefly describe the reason for your leave…"></textarea>
+        </div>
+        <div class="form-field">
+          <label>Contact During Leave</label>
+          <input type="text" id="contactInfo" placeholder="Phone number or email">
+        </div>
+        <button class="btn-primary" style="max-width:200px" onclick="submitLeave()">
+          <span>Submit Request</span> <span class="arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MY LEAVES -->
+    <section class="page-section" id="page-myleaves">
+      <div class="balance-grid" id="balanceGrid"></div>
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">My Leave History</span>
+          <div class="table-actions">
+            <select class="filter-select" onchange="filterLeaves(this.value)">
+              <option value="all">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Action</th>
+          </tr></thead>
+          <tbody id="myLeavesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="page-section" id="page-calendar">
+      <div class="table-card" style="padding:24px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <button class="btn-sm btn-approve" onclick="prevMonth()">← Prev</button>
+          <h3 id="calTitle" style="font-family:var(--font-head);font-size:1.2rem"></h3>
+          <button class="btn-sm btn-approve" onclick="nextMonth()">Next →</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div style="display:flex;gap:16px;margin-top:16px;flex-wrap:wrap">
+          <span style="font-size:0.8rem;color:var(--c-muted)">🟢 Annual  🔴 Sick  🔵 Personal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENDING REQUESTS (ADMIN) -->
+    <section class="page-section" id="page-requests">
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">⏳ Pending Leave Requests</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Priority</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="pendingTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section class="page-section" id="page-employees">
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-title">👥 All Employees</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Employee</th><th>Role</th><th>Annual Left</th><th>Sick Left</th><th>Total Taken</th>
+          </tr></thead>
+          <tbody id="empTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="page-section" id="page-logs">
+      <div class="log-container">
+        <div class="log-toolbar">
+          <h3>🗒️ Activity Logs</h3>
+          <div class="log-controls">
+            <input type="text" class="log-search" placeholder="Search logs…" oninput="filterLogs(this.value)" id="logSearch">
+            <select class="filter-select" onchange="filterLogsByLevel(this.value)" id="logLevelFilter">
+              <option value="all">All Levels</option>
+              <option value="info">Info</option>
+              <option value="success">Success</option>
+              <option value="warn">Warn</option>
+              <option value="error">Error</option>
+              <option value="auth">Auth</option>
+            </select>
+            <button class="log-clear" onclick="clearLogs()">🗑 Clear</button>
+          </div>
+        </div>
+        <div class="log-body" id="logBody"></div>
+        <div class="log-stats" id="logStats"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page-section" id="page-profile">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">A</div>
+        <div class="profile-info">
+          <h2 id="profileName">—</h2>
+          <p id="profileEmail">—</p>
+          <span class="role-badge" id="profileRole">—</span>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3>⚙️ Account Settings</h3>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Full Name</label>
+            <input type="text" id="profileNameInput">
+          </div>
+          <div class="form-field">
+            <label>Department</label>
+            <input type="text" id="profileDept" value="Engineering">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" id="profileEmailInput" readonly style="opacity:0.6;cursor:not-allowed">
+        </div>
+        <div class="form-field">
+          <label>Two-Factor Authentication</label>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--c-surface2);border-radius:10px;border:1px solid var(--c-border)">
+            <span>🔐</span>
+            <span style="font-size:0.88rem;color:var(--c-green);flex:1">2FA is enabled on your account</span>
+            <span style="font-size:0.75rem;padding:3px 8px;background:rgba(0,229,160,0.1);color:var(--c-green);border-radius:99px;border:1px solid rgba(0,229,160,0.3)">Active</span>
+          </div>
+        </div>
+        <button class="btn-primary" style="max-width:180px" onclick="saveProfile()">
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Confirm Action</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-approve" id="modalConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

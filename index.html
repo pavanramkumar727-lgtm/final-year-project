@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeaveFlow — Login</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-card" id="loginCard">
+      <div class="brand">
+        <div class="brand-icon">🌿</div>
+        <h1>LeaveFlow</h1>
+        <p>Employee Leave Management</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">📧</span>
+            <input type="email" id="emailInput" placeholder="you@company.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔑</span>
+            <input type="password" id="passwordInput" placeholder="••••••••" required>
+            <button type="button" class="toggle-pw" onclick="togglePassword()">👁</button>
+          </div>
+        </div>
+        <div class="hint-box">
+          <strong>Demo Credentials</strong><br>
+          Admin: admin@company.com / admin123<br>
+          Employee: emp@company.com / emp123
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">
+          <span>Sign In</span> <span class="arrow">→</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- 2FA Card -->
+    <div class="auth-card hidden" id="twoFACard">
+      <div class="brand">
+        <div class="brand-icon">🔐</div>
+        <h1>Two-Factor Auth</h1>
+        <p>Enter the 6-digit code sent to your email</p>
+      </div>
+      <div class="otp-display" id="otpDisplay">
+        Your OTP: <strong id="otpValue">------</strong>
+        <span class="otp-timer" id="otpTimer">Expires in 60s</span>
+      </div>
+      <div class="otp-inputs">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,0)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,1)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,2)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,3)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,4)">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,5)">
+      </div>
+      <button class="btn-primary" onclick="verify2FA()">Verify & Enter</button>
+      <button class="btn-ghost" onclick="resendOTP()">Resend Code</button>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>
